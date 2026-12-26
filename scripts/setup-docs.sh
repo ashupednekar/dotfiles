@@ -85,7 +85,22 @@ HOSTS=(
   docs.hyprland
   docs.arch
   docs.docker
-  docs.zed
+  docs.gitea
+  docs.nats
+  docs.prometheus
+  docs.grafana
+  docs.loki
+  docs.tempo
+  docs.otel
+  docs.certmanager
+  docs.redis
+  docs.postgres
+  docs.minio
+  docs.vault
+  docs.argo
+  docs.k3s
+  docs.zot
+  docs.cloudflare
 )
 
 # ---------------------------------------------------------------------------
@@ -227,16 +242,31 @@ server {
 EOF
 }
 
-redirect_site docs.k8s      https://kubernetes.io/docs/
-redirect_site docs.go       https://go.dev/doc/
-redirect_site docs.rsbook   https://doc.rust-lang.org/book/
-redirect_site docs.helm     https://helm.sh/docs/
-redirect_site docs.rust     https://doc.rust-lang.org/std/
-redirect_site docs.nvim     https://neovim.io/doc/user/
-redirect_site docs.hyprland https://wiki.hyprland.org/
-redirect_site docs.arch     https://wiki.archlinux.org/
-redirect_site docs.docker   https://docs.docker.com/
-redirect_site docs.zed      https://zed.dev/docs/
+redirect_site docs.k8s         https://kubernetes.io/docs/
+redirect_site docs.go          https://go.dev/doc/
+redirect_site docs.rsbook      https://doc.rust-lang.org/book/
+redirect_site docs.helm        https://helm.sh/docs/
+redirect_site docs.rust        https://doc.rust-lang.org/std/
+redirect_site docs.nvim        https://neovim.io/doc/user/
+redirect_site docs.hyprland    https://wiki.hyprland.org/
+redirect_site docs.arch        https://wiki.archlinux.org/
+redirect_site docs.docker      https://docs.docker.com/
+redirect_site docs.gitea       https://docs.gitea.com/
+redirect_site docs.nats        https://docs.nats.io/
+redirect_site docs.prometheus  https://prometheus.io/docs/
+redirect_site docs.grafana     https://grafana.com/docs/
+redirect_site docs.loki        https://grafana.com/docs/loki/latest/
+redirect_site docs.tempo       https://grafana.com/docs/tempo/latest/
+redirect_site docs.otel        https://opentelemetry.io/docs/
+redirect_site docs.certmanager https://cert-manager.io/docs/
+redirect_site docs.redis       https://redis.io/docs/latest/
+redirect_site docs.postgres    https://www.postgresql.org/docs/
+redirect_site docs.minio       https://min.io/docs/minio/linux/index.html
+redirect_site docs.vault       https://developer.hashicorp.com/vault/docs
+redirect_site docs.argo        https://argo-cd.readthedocs.io/en/stable/
+redirect_site docs.k3s         https://docs.k3s.io/
+redirect_site docs.zot         https://zotregistry.dev/
+redirect_site docs.cloudflare  https://developers.cloudflare.com/
 
 # ---------------------------------------------------------------------------
 # 6. Run the nginx container
@@ -266,7 +296,17 @@ done
 
 log "Ready"
 printf '  https://localdocs/      landing page with search\n'
-printf '  https://docs.gpui/      local GPUI docs\n'
-printf '  https://docs.gpuikit/   local gpui-kit docs\n'
-printf '  plus redirects: docs.k8s docs.go docs.rsbook docs.helm\n'
-printf '        docs.rust docs.nvim docs.hyprland docs.arch docs.docker docs.zed\n'
+printf '  https://docs.gpui/      local GPUI docs
+'
+printf '  https://docs.gpuikit/   local gpui-kit docs
+'
+printf '  plus redirects: docs.k8s docs.go docs.rsbook docs.helm docs.rust
+'
+printf '        docs.nvim docs.hyprland docs.arch docs.docker docs.gitea docs.nats
+'
+printf '        docs.prometheus docs.grafana docs.loki docs.tempo docs.otel
+'
+printf '        docs.certmanager docs.redis docs.postgres docs.minio docs.vault
+'
+printf '        docs.argo docs.k3s docs.zot docs.cloudflare
+'
