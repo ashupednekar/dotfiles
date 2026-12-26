@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Docs</title>
+<style>
+  :root { color-scheme: dark; --bg:#101214; --panel:#191d21; --border:#2a3037; --text:#e6e9ec; --muted:#8b949e; --accent:#7aa2f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:48px 20px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 24px; }
+  input { width:100%; padding:12px 14px; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:10px; outline:none; }
+  input:focus { border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-top:20px; }
+  a.card { display:block; padding:16px; background:var(--panel); border:1px solid var(--border); border-radius:10px; text-decoration:none; color:inherit; transition:border-color .12s,transform .12s; }
+  a.card:hover, a.card.active { border-color:var(--accent); transform:translateY(-1px); }
+  .card .name { font-weight:600; margin-bottom:4px; }
+  .card .host { color:var(--accent); font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .card .desc { color:var(--muted); font-size:13px; margin-top:6px; }
+  .empty { color:var(--muted); margin-top:20px; display:none; }
+  kbd { background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Local Docs</h1>
+  <p class="sub">Type to fuzzy search. <kbd>/</kbd> focus, <kbd>Enter</kbd> open first result, <kbd>Esc</kbd> clear.</p>
+  <input id="q" type="search" placeholder="Search docs..." autofocus>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">No matching docs.</div>
+</main>
+<script>
+const docs = [
+  { name: "GPUI Docs", host: "docs.gpui", url: "https://docs.gpui/", desc: "GPUI framework documentation" },
+  { name: "gpui-kit Docs", host: "docs.gpuikit", url: "https://docs.gpuikit/", desc: "gpui-kit component kit getting started" },
+  { name: "Kubernetes", host: "docs.k8s", url: "https://docs.k8s/", desc: "Kubernetes documentation" },
+  { name: "Go", host: "docs.go", url: "https://docs.go/", desc: "Go language documentation" },
+  { name: "Rust Book", host: "docs.rsbook", url: "https://docs.rsbook/", desc: "The Rust programming language book" },
+  { name: "Helm", host: "docs.helm", url: "https://docs.helm/", desc: "Helm package manager docs" },
+  { name: "Rust std", host: "docs.rust", url: "https://docs.rust/", desc: "Rust standard library API" },
+  { name: "Neovim", host: "docs.nvim", url: "https://docs.nvim/", desc: "Neovim user documentation" },
+  { name: "Hyprland", host: "docs.hyprland", url: "https://docs.hyprland/", desc: "Hyprland wiki and configuration" },
+  { name: "Arch Wiki", host: "docs.arch", url: "https://docs.arch/", desc: "Arch Linux wiki" },
+  { name: "Docker", host: "docs.docker", url: "https://docs.docker/", desc: "Docker documentation" },
+  { name: "Zed", host: "docs.zed", url: "https://docs.zed/", desc: "Zed editor documentation" }
+];
+
+const grid = document.getElementById("grid");
+const input = document.getElementById("q");
+const empty = document.getElementById("empty");
+let active = 0;
+
+function fuzzyScore(q, text) {
+  if (!q) return 0;
+  q = q.toLowerCase();
+  text = text.toLowerCase();
+  let qi = 0, score = 0, streak = 0;
+  for (let ti = 0; ti < text.length && qi < q.length; ti++) {
+    if (text[ti] === q[qi]) {
+      qi++;
+      streak++;
+      score += 1 + streak;
+      if (ti === 0 || /[\s./_-]/.test(text[ti - 1])) score += 4;
+    } else {
+      streak = 0;
+    }
+  }
+  return qi === q.length ? score : -1;
+}
+
+function render() {
+  const q = input.value.trim();
+  const ranked = docs
+    .map((d) => {
+      const hay = `${d.name} ${d.host} ${d.desc}`;
+      return { d, score: q ? fuzzyScore(q, hay) : 0 };
+    })
+    .filter((x) => x.score >= 0)
+    .sort((a, b) => b.score - a.score || a.d.name.localeCompare(b.d.name));
+
+  grid.innerHTML = "";
+  ranked.forEach(({ d }, i) => {
+    const a = document.createElement("a");
+    a.className = "card" + (i === active ? " active" : "");
+    a.href = d.url;
+    a.innerHTML = `<div class="name"></div><div class="host"></div><div class="desc"></div>`;
+    a.querySelector(".name").textContent = d.name;
+    a.querySelector(".host").textContent = d.host;
+    a.querySelector(".desc").textContent = d.desc;
+    grid.appendChild(a);
+  });
+  if (active >= ranked.length) active = Math.max(0, ranked.length - 1);
+  empty.style.display = ranked.length ? "none" : "block";
+}
+
+input.addEventListener("input", () => { active = 0; render(); });
+input.addEventListener("keydown", (e) => {
+  const cards = [...grid.querySelectorAll("a.card")];
+  if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, cards.length - 1); render(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
+  else if (e.key === "Enter") { e.preventDefault(); if (cards[active]) window.location.href = cards[active].href; }
+  else if (e.key === "Escape") { input.value = ""; active = 0; render(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); input.select(); }
+});
+render();
+</script>
+</body>
+</html>
