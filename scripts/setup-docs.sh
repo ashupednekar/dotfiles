@@ -22,6 +22,10 @@ esac
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+  die "run this as your normal user, not root (it uses sudo only for /etc/hosts and package installs)"
+fi
+
 install_if_absent() {
   local cmd="$1"
   local brew_pkg="${2:-$cmd}" yay_pkg="${3:-$cmd}" apt_pkg="${4:-$cmd}" dnf_pkg="${5:-$cmd}"
@@ -125,25 +129,30 @@ migrate_repo() {
 
 migrate_repo gpui https://github.com/zed-industries/gpui
 migrate_repo gpui-kit https://github.com/longbridge/gpui-kit
+migrate_repo gpui-kit-showcases https://github.com/longbridge/gpui-kit-showcases
 
 GPUI_DIR="$UPSTREAM/gpui"
 GPUI_KIT_DIR="$UPSTREAM/gpui-kit"
+SHOWCASES_DIR="$UPSTREAM/gpui-kit-showcases"
 
 # ---------------------------------------------------------------------------
 # 2. Build local docs content
 # ---------------------------------------------------------------------------
-if [[ "$REBUILD" == 1 || ! -f "$GPUI_DIR/website/dist/index.html" ]]; then
+if [[ "$REBUILD" == 1 || ! -f "$GPUI_DIR/website/dist/.docs-build-ok" ]]; then
   log "Building GPUI website"
   rm -rf "$GPUI_DIR/website/.astro"
   (cd "$GPUI_DIR/website" && pnpm install --frozen-lockfile && pnpm build)
+  touch "$GPUI_DIR/website/dist/.docs-build-ok"
 else
   echo "GPUI website already built (use --rebuild to refresh)"
 fi
 
-if [[ "$REBUILD" == 1 || ! -f "$GPUI_KIT_DIR/website/dist/index.html" ]]; then
+if [[ "$REBUILD" == 1 || ! -f "$GPUI_KIT_DIR/website/dist/.docs-build-ok" ]]; then
   log "Building gpui-kit website"
   rm -rf "$GPUI_KIT_DIR/website/.astro"
-  (cd "$GPUI_KIT_DIR/website" && bun install && bun run build)
+  (cd "$SHOWCASES_DIR" && bun install --frozen-lockfile)
+  (cd "$GPUI_KIT_DIR/website" && SHOWCASES_DIR="$SHOWCASES_DIR" bun install && SHOWCASES_DIR="$SHOWCASES_DIR" bun run build)
+  touch "$GPUI_KIT_DIR/website/dist/.docs-build-ok"
 else
   echo "gpui-kit website already built (use --rebuild to refresh)"
 fi
