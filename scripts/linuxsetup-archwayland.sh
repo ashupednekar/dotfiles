@@ -76,6 +76,7 @@ if [[ '$IS_OMARCHY' == 'true' ]]; then
   cp '$DOTFILES_DIR/.config/hypr-omarchy/'*.lua \"\$HOME/.config/hypr/\"
   cp '$DOTFILES_DIR/.config/hypr-omarchy/hyprsunset.conf' \"\$HOME/.config/hypr/\"
   cp '$DOTFILES_DIR/.config/hypr-omarchy/scripts/'*.sh \"\$HOME/.config/hypr/scripts/\"
+  grep -q 'require(\"hypr.windows\")' \"\$HOME/.config/hypr/hyprland.lua\" || echo 'require(\"hypr.windows\")' >> \"\$HOME/.config/hypr/hyprland.lua\"
   cp '$DOTFILES_DIR/.config/omarchy/shell.toml' \"\$HOME/.config/omarchy/\"
   chmod +x \"\$HOME/.config/hypr/scripts\"/*.sh
   echo '  → Copied Omarchy Lua overrides (Omarchy owns hyprland.lua)'
